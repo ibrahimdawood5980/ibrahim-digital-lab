@@ -11,3 +11,6 @@ The public GitHub profile avatar is used for the portrait. Only supplied live pr
 
 
 Latest rebuild: immersive interactive Three.js office scene, responsive navigation, portfolio sections, and GitHub profile portrait. Three.js is loaded from jsDelivr CDN.
+
+
+Wall LCD portrait: the 3D office scene loads Ibrahim's GitHub avatar on the wall-mounted display.

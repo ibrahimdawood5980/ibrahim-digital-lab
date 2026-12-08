@@ -42,6 +42,37 @@ plant(-8,1,1.4);plant(4,-3,1);plant(9,1,1.2);plant(-4,-4,.8);
 const globe=new THREE.Mesh(new THREE.SphereGeometry(.55,32,24),new THREE.MeshStandardMaterial({color:0x9e8545,metalness:.85,roughness:.2,wireframe:true}));globe.position.set(-6,1.2,1);group.add(globe);const globeRing=new THREE.Mesh(new THREE.TorusGeometry(.7,.025,8,64),gold);globeRing.position.copy(globe.position);globeRing.rotation.x=.7;group.add(globeRing);
 // rug
 const rug=box(5,.035,4,mat(0x282b25,.95),2,.02,2); 
+
+// Wall-mounted portrait LCD: uses Ibrahim's real GitHub profile avatar.
+const portraitScreen = new THREE.Group();
+portraitScreen.position.set(-8.45,4.45,-6.48);
+group.add(portraitScreen);
+const lcdFrame = new THREE.Mesh(new THREE.BoxGeometry(2.05,2.35,.18),black);
+portraitScreen.add(lcdFrame);
+const lcdFace = new THREE.Mesh(new THREE.PlaneGeometry(1.78,2.08),new THREE.MeshBasicMaterial({color:0x0b160d}));
+lcdFace.position.z=.105;
+portraitScreen.add(lcdFace);
+const edgeMat = lime;
+for (const [x,y,w,h] of [[0,1.14,2.08,.045],[0,-1.14,2.08,.045],[-1.02,0,.045,2.28],[1.02,0,.045,2.28]]) {
+ const edge = new THREE.Mesh(new THREE.BoxGeometry(w,h,.055),edgeMat);
+ edge.position.set(x,y,.13); portraitScreen.add(edge);
+}
+const avatarLoader = new THREE.TextureLoader();
+avatarLoader.setCrossOrigin('anonymous');
+avatarLoader.load('https://avatars.githubusercontent.com/u/355444230?v=4', texture => {
+ texture.colorSpace = THREE.SRGBColorSpace;
+ const avatarMaterial = new THREE.MeshBasicMaterial({map:texture});
+ lcdFace.material.dispose(); lcdFace.material=avatarMaterial;
+}, undefined, () => {
+ // Keep a clean branded LCD if GitHub's avatar CDN is temporarily unavailable.
+ const fallback=document.createElement('canvas');fallback.width=512;fallback.height=600;
+ const c2=fallback.getContext('2d');c2.fillStyle='#071008';c2.fillRect(0,0,512,600);
+ c2.strokeStyle='#9cff00';c2.lineWidth=12;c2.strokeRect(18,18,476,564);
+ c2.fillStyle='#baff36';c2.font='bold 52px Arial';c2.textAlign='center';c2.fillText('IBRAHIM',256,300);
+ const fallbackTexture=new THREE.CanvasTexture(fallback);
+ lcdFace.material=new THREE.MeshBasicMaterial({map:fallbackTexture});
+});
+
 // interaction: mouse parallax + scroll camera travel
 let targetX=0,targetY=0,scroll=0;window.addEventListener('pointermove',e=>{targetX=(e.clientX/innerWidth-.5)*.65;targetY=(e.clientY/innerHeight-.5)*.3});window.addEventListener('scroll',()=>{scroll=window.scrollY/Math.max(1,document.body.scrollHeight-innerHeight)});const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();camera.position.x+=(targetX-camera.position.x*.025)*.025;camera.position.y+=(3.2+targetY+scroll*1.4-camera.position.y)*.025;camera.position.z+=(14-scroll*2.6-camera.position.z)*.025;camera.lookAt(Math.sin(t*.15)*.15,2+scroll*1.3,0);greenLight.intensity=30+Math.sin(t*1.8)*3;globe.rotation.y=t*.22;renderer.render(scene,camera)}animate();
